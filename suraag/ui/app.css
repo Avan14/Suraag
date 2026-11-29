@@ -8,6 +8,7 @@
   --font-display: 'Tiro Devanagari Hindi', Georgia, serif;
   --font-ui: 'Noto Sans', 'Noto Sans Devanagari', system-ui, sans-serif;  /* Latin first: centred labels; Hindi falls through */
   --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+  --font-mark: 'Rozha One', 'Tiro Devanagari Hindi', serif;  /* the wordmark only: a Hindi newspaper masthead */
   --ease-out: cubic-bezier(.23, 1, .32, 1);
   --fast: 140ms; --base: 200ms;
   --radius: 4px; --radius-control: 6px;
@@ -28,31 +29,39 @@ code, .mono { font-family: var(--font-mono); }
 .stApp h1, .stApp h2, .stApp h3 { font-family: var(--font-display); font-weight: 400; color: var(--ink); letter-spacing: 0; padding: 0; }
 .stApp h3 { font-size: 24px; margin: 6px 0 10px; }
 
-/* ---- header -------------------------------------------------------------------------------------------- */
-.st-key-topbar { border-bottom: 2px solid var(--ink); padding: 18px 48px; margin: 0 -48px 0 !important;
-  width: calc(100% + 96px) !important; max-width: none !important; gap: 14px 28px !important; background: var(--paper); }
+/* ---- header: a sticky masthead; logo + Rozha One wordmark, text tabs with an ink underline ------------------ */
+.st-key-topbar { border-bottom: 2px solid var(--ink); padding: 12px 48px; margin: 0 -48px 0 !important;
+  width: calc(100% + 96px) !important; max-width: none !important; gap: 10px 28px !important; background: var(--paper); }
+/* Sticky goes on Streamlit's wrapper: the bar's own parent is only as tall as the bar, so sticking there does nothing. */
+[data-testid="stLayoutWrapper"]:has(> .st-key-topbar) { position: sticky; top: 0; z-index: 99; }
 .st-key-topbar [data-testid="stElementContainer"], .st-key-topbar .stElementContainer { width: auto !important; flex: none; }
 .st-key-topbar > .stElementContainer:has(.tag-synth) { margin-left: auto; }
-.brand { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; }
-.brand .wm { font-family: var(--font-display); font-size: 42px; line-height: 1; color: var(--ink); }
-.brand .latin { font-family: var(--font-display); font-size: 22px; letter-spacing: .04em; }
-.brand .tagline { font-size: 14px; color: var(--ink-2); }
-.tag-synth { display: inline-block; border: 2px solid var(--red); color: var(--red); padding: 2px 10px; border-radius: var(--radius);
-  font: 600 13px/1.5 var(--font-ui); letter-spacing: .02em; transform: rotate(-2deg); white-space: nowrap; cursor: help; }
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand .lockup { display: grid; gap: 1px; }
+.brand .wm { font: 400 34px/1.15 var(--font-mark); color: var(--ink); }
+.brand .latin { font: 600 10.5px/1 var(--font-ui); letter-spacing: .26em; text-transform: uppercase; color: var(--ink-2); }
+.mark { width: 38px; height: 38px; flex: none; transition: transform 220ms var(--ease-out);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cg transform='rotate(-8 22 25)'%3E%3Cpath d='M7 6.5H27.5L36.5 15.5V43.5H7Z' fill='%23FBF7EE' stroke='%231B1A17' stroke-width='3.5' stroke-linejoin='round'/%3E%3Cpath d='M27.5 6.5V15.5H36.5' fill='none' stroke='%231B1A17' stroke-width='3.5' stroke-linejoin='round'/%3E%3Cpath d='M13 20H26M13 36H22' stroke='%231B1A17' stroke-width='3.5' stroke-linecap='round'/%3E%3C/g%3E%3Cpath d='M13.5 27H40' stroke='%23B3261E' stroke-width='4' stroke-linecap='round'/%3E%3Ccircle cx='42' cy='27' r='4.5' fill='%23B3261E'/%3E%3C/svg%3E") center / contain no-repeat; }  /* an evidence slip whose one cited line is pinned (red) */
+@media (hover: hover) and (pointer: fine) { .brand:hover .mark { transform: rotate(-4deg); } }
+.tag-synth { display: inline-block; color: var(--red); border: 2px solid var(--red); box-shadow: inset 0 0 0 2px var(--paper), inset 0 0 0 3px var(--red);
+  font: 700 12px/1 var(--font-ui); letter-spacing: .14em; padding: 7px 10px 6px; border-radius: var(--radius); transform: rotate(-2deg);
+  white-space: nowrap; cursor: help; }
 
-/* nav: bordered pills; the active one is filled with ink (rule written by app.py) */
-.st-key-topbar .st-key-nav { gap: 8px !important; width: auto !important; flex: none; }
-.st-key-topbar .st-key-nav .stButton > button { min-height: 40px; padding: 0 18px; border: 2px solid var(--ink); border-radius: var(--radius-control);
-  background: var(--fill); color: var(--ink); box-shadow: none;
-  transition: background-color var(--fast) var(--ease-out), color var(--fast) var(--ease-out), transform 160ms var(--ease-out); }
+/* nav: plain text tabs; the current one is darker and underlined in ink (rule written by app.py) */
+.st-key-topbar .st-key-nav { gap: 2px !important; width: auto !important; flex: none; }
+.st-key-topbar .st-key-nav .stButton > button { position: relative; min-height: 44px; padding: 0 12px; border: 0; border-radius: var(--radius-control);
+  background: transparent; color: var(--ink-2); box-shadow: none; transition: color var(--fast) var(--ease-out), background-color var(--fast) var(--ease-out); }
+.st-key-topbar .st-key-nav .stButton > button::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: 4px; height: 3px;
+  background: var(--ink); transform: scaleX(0); transform-origin: left center; transition: transform 240ms var(--ease-out); }
 .st-key-topbar .st-key-nav .stButton > button p { font: 500 15px/1.4 var(--font-ui); white-space: nowrap; }
-.st-key-topbar .st-key-nav .stButton > button:hover { background: var(--fill-hover); color: var(--ink); }
+.st-key-topbar .st-key-nav .stButton > button:hover { background: var(--fill); color: var(--ink); }
+.st-key-topbar .st-key-nav .stButton > button:active { transform: none; }
 
-/* language: one bordered group, the active half filled with ink */
-.st-key-topbar .st-key-langsw { gap: 0 !important; width: auto !important; flex: none; border: 2px solid var(--ink); border-radius: var(--radius-control); overflow: hidden; }
-.st-key-topbar .st-key-langsw .stButton > button { min-height: 36px; padding: 0 12px; border: 0; border-radius: 0; box-shadow: none;
-  background: var(--card); color: var(--ink); transition: background-color var(--fast) var(--ease-out); }
-.st-key-topbar .st-key-langsw .stButton > button p { font: 600 14px/1.4 var(--font-ui); }
+/* language: one bordered group with an inner gap; the active half is filled with ink */
+.st-key-topbar .st-key-langsw { gap: 0 !important; width: auto !important; flex: none; padding: 2px; border: 2px solid var(--ink); border-radius: var(--radius-control); background: var(--card); }
+.st-key-topbar .st-key-langsw .stButton > button { min-height: 32px; min-width: 38px; padding: 0 8px; border: 0; border-radius: 4px; box-shadow: none;
+  background: transparent; color: var(--ink); transition: background-color var(--fast) var(--ease-out); }
+.st-key-topbar .st-key-langsw .stButton > button p { font: 600 13px/1.4 var(--font-ui); }
 .st-key-topbar .st-key-langsw .stButton > button:hover { background: var(--fill); }
 
 /* ---- page intro ------------------------------------------------------------------------------------------ */
@@ -212,8 +221,9 @@ table.lab { border-collapse: separate; border-spacing: 0; width: auto; min-width
 }
 @media (max-width: 720px) {
   .block-container, [data-testid="stMainBlockContainer"] { padding: 0 16px 56px !important; }
-  .st-key-topbar { padding: 14px 16px; margin: 0 -16px !important; width: calc(100% + 32px) !important; }
-  .brand .wm { font-size: 34px; } .intro .display { font-size: 30px; }
+  [data-testid="stLayoutWrapper"]:has(> .st-key-topbar) { position: relative; }  /* phones: the bar never eats the screen */
+  .st-key-topbar { padding: 10px 16px; margin: 0 -16px !important; width: calc(100% + 32px) !important; }
+  .brand .wm { font-size: 30px; } .mark { width: 34px; height: 34px; } .intro .display { font-size: 30px; }
   .st-key-aside, .st-key-inspector, .st-key-certbox { padding: 16px; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -221,92 +231,3 @@ table.lab { border-collapse: separate; border-spacing: 0; width: auto; min-width
   .fresh .stamp, .fresh .log .ln { animation: none; }
   .stButton > button:active, .stDownloadButton > button:active { transform: none; }
 }
-
-/* ---- landing ------------------------------------------------------------------------------------------------
-   Motion budget: the hero lands once (first load, delight), 60ms stagger. Demo rows: feedback, transitions only
-   (clicked tens of times; rapid clicks retarget). The verifier replay is an explanation, so it may run at reading
-   pace (about 1.3s in all), and only when the visitor presses the button. Reduced motion keeps fades only. */
-.land-hero { padding: 56px 0 24px; max-width: 900px; }
-.land-eyebrow { font: 400 14px/1.4 var(--font-mono); color: var(--ink-2); }
-.land-title { font: 400 clamp(34px, 5vw, 58px)/1.08 var(--font-display); color: var(--ink); margin: 10px 0 18px; text-wrap: balance; }
-.land-lede { font-size: 18px !important; line-height: 1.55 !important; color: var(--ink-2); max-width: 62ch; margin: 0; }
-.land-hero > * { animation: land-in 520ms var(--ease-out) both; }
-.land-hero > :nth-child(2) { animation-delay: 60ms; } .land-hero > :nth-child(3) { animation-delay: 120ms; }
-.st-key-cta { margin: 6px 0 8px; gap: 12px !important; animation: land-in 520ms var(--ease-out) 180ms both; }
-.st-key-cta .stButton > button { min-height: 48px; padding: 0 24px; }
-@keyframes land-in { from { opacity: 0; transform: translateY(10px); } }
-
-.land { padding-bottom: 24px; }
-.stApp .land-steps { list-style: none; margin: 40px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  border-top: 2px solid var(--ink); border-bottom: 2px solid var(--ink); }
-.stApp .land-step { display: flex; gap: 14px; margin: 0; padding: 22px 20px 22px 0; }
-.land-step + .land-step { border-left: 1px dashed var(--rule); padding-left: 20px; }
-.land-num { font: 400 30px/1 var(--font-display); color: var(--red); flex: none; width: 22px; }
-.land-step-title { font-weight: 600; font-size: 17px; margin-bottom: 4px; }
-.land-step p { margin: 0; color: var(--ink-2); font-size: 15px; }
-
-.land-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 24px; margin-top: 36px; }
-.land-card { background: var(--card); border: 2px solid var(--ink); border-radius: var(--radius); padding: 22px 24px; display: flex; flex-direction: column; gap: 12px; }
-.land-card-label { font: 400 14px/1.4 var(--font-mono); color: var(--ink-2); }
-.land-q { margin: 0; font-size: 16px !important; }
-
-.demo-rows { display: flex; flex-direction: column; border: 2px solid var(--ink); border-radius: var(--radius); overflow: hidden; }
-.stApp .demo-row { all: unset; box-sizing: border-box; cursor: pointer; display: flex; gap: 12px; padding: 10px 14px; background: var(--card);
-  border-bottom: 1px dashed var(--rule); font: 400 13px/1.5 var(--font-mono); color: var(--ink);
-  transition: background-color 160ms var(--ease-out), box-shadow 160ms var(--ease-out); }
-.demo-row:last-child { border-bottom: 0; }
-.demo-row:focus-visible { outline: 3px solid var(--ink); outline-offset: -3px; }
-.demo-loc { flex: none; color: var(--ink-2); min-width: 92px; }
-.demo-text { overflow-wrap: anywhere; }
-@media (hover: hover) and (pointer: fine) { .demo-row:hover { background: var(--paper); } }
-.demo-row.is-holds { background: var(--green-tint); box-shadow: inset 4px 0 0 var(--green); }
-.demo-row.is-snapped { background: var(--red-tint); box-shadow: inset 4px 0 0 var(--red); }
-.demo-row.is-snapped .demo-text { text-decoration: line-through; text-decoration-color: var(--red); }
-.demo-verdict { min-height: 76px; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
-.demo-hint, .demo-why { margin: 0; color: var(--ink-2); font-size: 15px; }
-/* a new verdict is a fresh element; it lands with a short, slightly-scaled entrance (never from scale(0)) */
-.demo-stamp { animation: stamp-in 200ms var(--ease-out) both; }
-.demo-why { animation: land-in 200ms var(--ease-out) 40ms both; }
-
-.watch-log { min-height: 168px; }
-.watch-log .ln { opacity: .32; }  /* a ghost of the run, so the box never reads as empty */
-#watch.playing .watch-log .ln { animation: line-in 220ms var(--ease-out) both; }
-#watch.playing .watch-log .ln:nth-child(1) { animation-delay: 0ms; }
-#watch.playing .watch-log .ln:nth-child(2) { animation-delay: 260ms; }
-#watch.playing .watch-log .ln:nth-child(3) { animation-delay: 620ms; }
-#watch.playing .watch-log .ln:nth-child(4) { animation-delay: 880ms; }
-#watch.playing .watch-log .ln:nth-child(5) { animation-delay: 1080ms; }
-@keyframes line-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
-.watch-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
-.watch-stamp { opacity: 0; }
-#watch.playing .watch-stamp { animation: stamp-land 280ms var(--ease-out) 1260ms both; }
-@keyframes stamp-land { from { opacity: 0; transform: rotate(-3deg) scale(1.3); } to { opacity: 1; transform: rotate(-3deg) scale(1); } }
-.stApp .land-btn { all: unset; box-sizing: border-box; cursor: pointer; min-height: 44px; padding: 0 20px; display: inline-flex; align-items: center;
-  border: 2px solid var(--ink); border-radius: var(--radius-control); background: var(--ink); color: var(--paper); font: 600 15px/1 var(--font-ui);
-  transition: background-color 140ms var(--ease-out), transform 160ms var(--ease-out); }
-@media (hover: hover) and (pointer: fine) { .land-btn:hover { background: #33302A; } }
-.land-btn:active { transform: scale(.97); }
-.land-btn:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
-
-.land-numbers { margin-top: 36px; }
-.land-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0; margin-top: 10px;
-  border-top: 2px solid var(--ink); border-bottom: 2px solid var(--ink); }
-.land-stat { padding: 18px 20px 18px 0; }
-.land-stat + .land-stat { border-left: 1px dashed var(--rule); padding-left: 20px; }
-.land-stat-n { font: 400 40px/1 var(--font-display); color: var(--ink); }
-.land-stat p { margin: 8px 0 0; color: var(--ink-2); font-size: 14px; }
-.land-limits { font-size: 13px !important; color: var(--ink-2); margin: 12px 0 0; max-width: 80ch; }
-
-@media (max-width: 720px) {
-  .land-hero { padding-top: 32px; }
-  .land-step + .land-step, .land-stat + .land-stat { border-left: 0; padding-left: 0; border-top: 1px dashed var(--rule); }
-  .land-grid { grid-template-columns: 1fr; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .land-hero > *, .st-key-cta, .demo-stamp, .demo-why { animation-name: land-fade; }
-  #watch.playing .watch-log .ln { animation-name: land-fade-in; }
-  #watch.playing .watch-stamp { animation-name: land-fade-in; transform: rotate(-3deg); }
-  .land-btn:active { transform: none; }
-}
-@keyframes land-fade { from { opacity: 0; } }
-@keyframes land-fade-in { from { opacity: 0; } to { opacity: 1; } }

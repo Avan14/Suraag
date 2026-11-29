@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Suraag home</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600&family=Tiro+Devanagari+Hindi&display=swap">
+<link rel="stylesheet" href="home.css">
+</head>
+<body>
+<div id="page">
+
+<section class="hero" aria-labelledby="h1">
+  <canvas id="dots" aria-hidden="true"></canvas>
+  <div class="hero-in">
+    <div class="eyebrow" data-t="eyebrow">Fictional Indian fraud cases · free practice</div>
+    <h1 id="h1" data-split data-t="title">Read the phone. Find who did it. Prove it with one line.</h1>
+    <p class="lede" data-t="lede">Each case is a WhatsApp chat, a call log and a photo from a fraud victim's or a mule's phone. Pick an answer, click the line that proves it, and see at once whether your evidence holds.</p>
+    <div class="ctas">
+      <button class="btn primary" data-magnet data-go="student" data-t="cta_start">Start a case</button>
+      <button class="btn" data-go="lecturer" data-t="cta_teach">I teach forensics</button>
+    </div>
+  </div>
+</section>
+
+<div class="ticker" role="region" aria-label="Example evidence lines from the cases">
+  <div class="tick-view"><div class="track"><ul class="tick-list">
+    <li><b>chat.txt:13</b>Mahesh ji, delete the transfer record right now</li>
+    <li><b>calls.csv:4</b>18:57, incoming, +91-57297-34908, Prakash ji, 47</li>
+    <li><b>photo.jpg</b>Software: Generic Photo Editor 2.1</li>
+    <li><b>chat.txt:22</b>Sir, aapke parcel mein drugs mile hain. Video call par rahiye.</li>
+    <li><b>calls.csv:9</b>11:02, outgoing, Customer Care, 612</li>
+    <li><b>chat.txt:31</b>Task 3 complete! Deposit ₹5,000 to unlock your earnings</li>
+    <li><b>photo.jpg</b>DateTimeOriginal 2026:04:16 13:28 (camera clock on UTC)</li>
+  </ul></div></div>
+  <button class="pause" aria-pressed="false" data-t="pause">Pause</button>
+</div>
+
+<section class="block" aria-labelledby="try" data-reveal>
+  <h2 id="try" data-t="try_h">Try a 30-second case</h2>
+  <p class="sub" data-t="try_sub">Someone told Mahesh to delete the record of a ₹48,000 transfer. Two of the suspects are saved under almost the same name. Who was it, and which line proves it?</p>
+  <div class="case-bar">
+    <span class="lbl" id="lang-lbl" data-t="chat_lang">Chat language</span>
+    <div class="seg" role="group" aria-labelledby="lang-lbl" data-i="0">
+      <span class="ind" aria-hidden="true"></span>
+      <button aria-pressed="true" data-lang="en">English</button>
+      <button aria-pressed="false" data-lang="hi">Hinglish</button>
+    </div>
+  </div>
+  <div class="case">
+    <div class="board">
+      <div class="exhibit"><h3>chat.txt</h3>
+        <button class="line" data-k="c12" aria-pressed="false"><span class="n">12</span><span class="t">16/04/26, 6:55 pm - Prakash ji: Sure, I will be ready shortly.</span></button>
+        <button class="line" data-k="c13" aria-pressed="false"><span class="n">13</span><span class="t">16/04/26, 6:58 pm - Prakash ji: Mahesh ji, delete the transfer record right now</span></button>
+        <button class="line" data-k="c14" aria-pressed="false"><span class="n">14</span><span class="t">16/04/26, 6:59 pm - Prakash V.: Great, I am leaving my house now.</span></button>
+      </div>
+      <div class="exhibit"><h3>calls.csv</h3>
+        <button class="line" data-k="r3" aria-pressed="false"><span class="n">3</span><span class="t">18:49, missed, +91-56386-56723, Prakash V., 0</span></button>
+        <button class="line" data-k="r4" aria-pressed="false"><span class="n">4</span><span class="t">18:57, incoming, +91-57297-34908, Prakash ji, 47</span></button>
+      </div>
+    </div>
+    <div class="desk" id="desk">
+      <p class="q" data-t="q">Who told Mahesh to delete the transfer record?</p>
+      <div class="step" data-t="step1">1. Pick a suspect</div>
+      <div class="chips" role="group" aria-label="Suspects">
+        <button class="chip" data-p="deepak" aria-pressed="false">Deepak Verma <small>+91-56386-56723</small></button>
+        <button class="chip" data-p="prakash" aria-pressed="false">Prakash Joshi <small>+91-57297-34908</small></button>
+        <button class="chip" data-p="ashok" aria-pressed="false">Ashok Pillai <small>+91-59952-99913</small></button>
+      </div>
+      <div class="step" data-t="step2">2. Click the lines that prove it</div>
+      <ol class="hints" id="hints" aria-live="polite"></ol>
+      <div class="actions">
+        <button class="btn primary" id="check" data-t="check">Check my answer</button>
+        <button class="btn small" id="hint" data-t="hint">Need a hint?</button>
+      </div>
+      <div class="verdict" aria-live="polite" id="verdict"><p class="why" data-t="pick_first">Pick a suspect and at least one line on the left.</p></div>
+      <canvas class="spark" id="spark" aria-hidden="true"></canvas>
+    </div>
+  </div>
+</section>
+
+<section class="block" aria-labelledby="grade" data-reveal>
+  <h2 id="grade" data-t="grade_h">How grading works</h2>
+  <p class="sub" data-t="grade_sub">Every case gives two separate marks. A right guess with the wrong proof earns only one.</p>
+  <div class="acc">
+    <div class="acc-item open"><h3><button class="acc-btn" id="g1b" aria-expanded="true" aria-controls="g1"><span data-t="g1h">The answer point</span><span class="chev" aria-hidden="true"></span></button></h3>
+      <div class="acc-panel" id="g1" role="region" aria-labelledby="g1b"><div><p data-t="g1p">You earn it for naming the right person. In some cases nothing criminal happened, and the right answer is "no one".</p></div></div></div>
+    <div class="acc-item"><h3><button class="acc-btn" id="g2b" aria-expanded="false" aria-controls="g2"><span data-t="g2h">The evidence point</span><span class="chev" aria-hidden="true"></span></button></h3>
+      <div class="acc-panel" id="g2" role="region" aria-labelledby="g2b"><div><p data-t="g2p">You earn it only when the lines you cite really prove your answer, like chat.txt:13. A line that proves nothing, or proves something else, breaks it.</p></div></div></div>
+    <div class="acc-item"><h3><button class="acc-btn" id="g3b" aria-expanded="false" aria-controls="g3"><span data-t="g3h">When you found only part of it</span><span class="chev" aria-hidden="true"></span></button></h3>
+      <div class="acc-panel" id="g3" role="region" aria-labelledby="g3b"><div><p data-t="g3p">Some answers need two lines: the order itself, and the call that ties a number to it. Cite one and you are told which part is still missing, so you can go back and look.</p></div></div></div>
+    <div class="acc-item"><h3><button class="acc-btn" id="g4b" aria-expanded="false" aria-controls="g4"><span data-t="g4h">The worked solution</span><span class="chev" aria-hidden="true"></span></button></h3>
+      <div class="acc-panel" id="g4" role="region" aria-labelledby="g4b"><div><p data-t="g4p">After you submit, the case walks you through it step by step: which lines matter, which ones were traps, and why each trap looked right.</p></div></div></div>
+  </div>
+</section>
+
+<section class="block" aria-labelledby="pick" data-reveal>
+  <h2 id="pick" data-t="pick_h">Pick a kind of case</h2>
+  <p class="sub" id="pick-sub" data-t="pick_sub">Five kinds of fraud, in English and Hinglish. Each one checks a different skill.</p>
+  <div class="fams">
+    <button class="fam" data-go="student" data-family="upi"><span class="tag" data-t="start_here">Start here</span><span class="name" data-t="f_upi">UPI fraud ring</span><span class="what" data-t="f_upi_w">A mule's phone. Who ordered the record deleted, when, and where the mule was.</span><span class="meta" data-count="upi"></span></button>
+    <button class="fam" data-go="student" data-family="da"><span class="name" data-t="f_da">Digital arrest</span><span class="what" data-t="f_da_w">A fake officer on a video call. Was his ID card photo edited? The EXIF knows.</span><span class="meta" data-count="da"></span></button>
+    <button class="fam" data-go="student" data-family="ts"><span class="name" data-t="f_ts">Job / task scam</span><span class="what" data-t="f_ts_w">"Like videos, earn money." Add up what the victim really deposited.</span><span class="meta" data-count="ts"></span></button>
+    <button class="fam" data-go="student" data-family="cc"><span class="name" data-t="f_cc">Fake customer care</span><span class="what" data-t="f_cc_w">A helpline call that ends in a screen-sharing app. When did control change hands?</span><span class="meta" data-count="cc"></span></button>
+    <button class="fam" data-go="student" data-family="nc"><span class="name" data-t="f_nc">Nothing happened</span><span class="what" data-t="f_nc_w">Suspicious, but no crime. The honest answer is "no one". Can you resist?</span><span class="meta" data-count="nc"></span></button>
+  </div>
+</section>
+
+<section class="block" aria-labelledby="climb" data-reveal>
+  <h2 id="climb" data-t="climb_h">Climb the levels</h2>
+  <p class="sub" data-t="climb_sub">Each level adds traps: shortcuts that look right and lead to the wrong answer.</p>
+  <div class="ladder" role="tablist" aria-label="Levels">
+    <button class="rung" role="tab" aria-selected="true" aria-controls="trap" data-l="0"><span class="lv" data-t="lv1">Level 1</span><span class="nm" data-t="rk1">Rookie</span></button>
+    <button class="rung" role="tab" aria-selected="false" aria-controls="trap" data-l="1"><span class="lv" data-t="lv2">Level 2</span><span class="nm" data-t="rk2">Investigator</span></button>
+    <button class="rung" role="tab" aria-selected="false" aria-controls="trap" data-l="2"><span class="lv" data-t="lv3">Level 3</span><span class="nm" data-t="rk3">Inspector</span></button>
+    <button class="rung" role="tab" aria-selected="false" aria-controls="trap" data-l="3"><span class="lv" data-t="lv4">Level 4</span><span class="nm" data-t="rk4">Expert</span></button>
+  </div>
+  <div class="trap" id="trap" role="tabpanel" aria-live="polite"></div>
+</section>
+
+<section class="teach" aria-labelledby="teach" data-reveal>
+  <div><h2 id="teach" data-t="teach_h">Teaching this?</h2>
+  <p data-t="teach_p">Make a fresh case for your class in seconds, plant a mistake and watch it get caught before students see it, and download the files with the answer key.</p></div>
+  <button class="btn" data-go="lecturer" data-t="teach_btn">Open the case desk</button>
+</section>
+
+</div>
+<script src="home.js"></script>
+</body>
+</html>

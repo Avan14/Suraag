@@ -30,7 +30,6 @@ from suraag.explain import walkthrough
 from suraag.grade import Citation, Claim, grade_all
 from suraag.hints import PERSONAS, SPEECH, TIERS, hint
 from suraag.i18n import EN, render_expl, render_failure, t
-from suraag.landing import body_html, hero_html
 from suraag.model import Brief, Case
 from suraag.parse import Artifacts, load_calls, load_chat, load_exif, text_at
 from suraag.pipeline import generate_case
@@ -45,7 +44,9 @@ VIEWS = ["home", "lecturer", "student", "eval"]
 
 canvas = components.declare_component("suraag_canvas", path=str(ROOT / "suraag" / "components" / "canvas"))
 speak = components.declare_component("suraag_speak", path=str(ROOT / "suraag" / "components" / "speak"))
+home = components.declare_component("suraag_home", path=str(ROOT / "suraag" / "components" / "home"))
 
+# The brand mark is drawn in app.css (.mark): st.html strips inline SVG, stylesheets are not sanitised.
 st.set_page_config(page_title="Suraag", page_icon=None, layout="wide")
 
 # On Streamlit Community Cloud the key lives in secrets; mirror it into the environment for llm.py.
@@ -76,7 +77,7 @@ def _take_generation() -> bool:
 def _css() -> str:  # read each run so CSS edits show up without a restart
     # One style-only st.html body (font @import first) takes no space in the layout.
     fonts = ("https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700"
-             "&family=Tiro+Devanagari+Hindi:ital@0;1&display=swap")
+             "&family=Tiro+Devanagari+Hindi:ital@0;1&family=Rozha+One&display=swap")
     return f'<style>@import url("{fonts}");\n{(UI / "app.css").read_text("utf-8")}</style>'
 
 st.html(_css())
@@ -255,9 +256,8 @@ with st.container(key="topbar", horizontal=True, vertical_alignment="center"):
     current = ("<script>(function(){const f=function(){document.querySelectorAll('.st-key-nav button').forEach("
                "function(b){b.removeAttribute('aria-current')});const a=document.querySelector('.st-key-nav_" + view +
                " button');if(a)a.setAttribute('aria-current','page')};f();setTimeout(f,300);setTimeout(f,1500)})()</script>")
-    st.html(f'<div class="brand"><span class="wm" lang="hi">सुराग</span><span class="latin">Suraag</span>'
-            f'<span class="tagline">{esc(L("app.tagline"))}</span></div>{current}', width="content",
-            unsafe_allow_javascript=True)
+    st.html(f'<div class="brand" title="{esc(L("app.tagline"))}"><span class="mark" aria-hidden="true"></span><span class="lockup"><span class="wm" lang="hi">सुराग</span>'
+            f'<span class="latin">Suraag</span></span></div>{current}', width="content", unsafe_allow_javascript=True)
     with st.container(key="nav", horizontal=True, gap=None, width="content", vertical_alignment="center"):
         for v, k in (("home", "ui.tab_home"), ("lecturer", "ui.tab_lecturer"), ("student", "ui.tab_student"), ("eval", "ui.tab_eval")):
             st.button(L(k), key=f"nav_{v}", type="tertiary", on_click=_set, args=("view", v))
@@ -266,8 +266,11 @@ with st.container(key="topbar", horizontal=True, vertical_alignment="center"):
     with st.container(key="langsw", horizontal=True, gap=None, width="content", vertical_alignment="center"):
         st.button("हिं", key="lang_hi", type="tertiary", on_click=_set, args=("lang", "hi"))
         st.button("EN", key="lang_en", type="tertiary", on_click=_set, args=("lang", "en"))
-# The active nav pill, language and case language are filled with ink (style-only, so it takes no space).
-st.html(f"<style>.st-key-nav_{view} button, .st-key-lang_{lang} button, "
+# The active nav tab is underlined in ink; the active language, case language and level are filled with ink
+# (style-only, so it takes no space).
+st.html(f"<style>.st-key-nav_{view} button {{ color: var(--ink) !important; }} "
+        f".st-key-nav_{view} button::after {{ transform: scaleX(1) !important; }} "
+        f".st-key-lang_{lang} button, "
         f".st-key-genlang_{st.session_state.get('gen_lang', 'hinglish')} button, "
         f".st-key-stulevel_{st.session_state.get('stu_level', 1)} button "
         f"{{ background: var(--ink) !important; color: var(--paper) !important; }}</style>")
@@ -581,11 +584,20 @@ def eval_view() -> None:
 
 # ---------------------------------------------------------------------------------------- home
 def home_view() -> None:
-    st.html(hero_html(st.session_state["lang"]))
-    with st.container(key="cta", horizontal=True):
-        st.button(L("home.cta_lecturer"), type="primary", key="cta_lec", on_click=_set, args=("view", "lecturer"))
-        st.button(L("home.cta_student"), key="cta_stu", on_click=_set, args=("view", "student"))
-    st.html(body_html(st.session_state["lang"]), unsafe_allow_javascript=True)
+    """The home page is its own component (suraag/components/home): it runs the try-it case, hints and the rest in
+    its frame, and sends {go, family, nonce} when a button should open another view."""
+    counts: dict[str, int] = {}
+    for p in cases_now.values():
+        fam = load_dir(str(p))[0].family
+        counts[fam] = counts.get(fam, 0) + 1
+    v = home(key="home", default=None, lang=st.session_state["lang"], counts=counts)
+    if v and v.get("nonce") != st.session_state.get("home_nonce"):  # a component keeps its last value: act once
+        st.session_state["home_nonce"] = v.get("nonce")
+        if v.get("go") in ("student", "lecturer"):
+            st.session_state["view"] = v["go"]
+            if v.get("family"):
+                st.session_state["stu_family"] = v["family"]
+            st.rerun()
 
 
 {"home": home_view, "lecturer": lecturer_view, "student": student_view, "eval": eval_view}[view]()

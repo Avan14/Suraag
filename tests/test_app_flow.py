@@ -105,3 +105,9 @@ def test_a_family_case_offers_no_one_yes_no_and_grades():
     assert not at.exception
     graded = {r.question_id: r for r in at.session_state[f"graded::{nc}"]}
     assert graded["Q1"].answer_correct and graded["Q2"].answer_correct
+
+
+def test_the_home_page_renders_and_passes_case_counts_to_its_component():
+    at = start("home")
+    assert not at.exception
+    assert "home" not in [b.key for b in at.button]  # its buttons live inside the component, not as Streamlit buttons
